@@ -1,0 +1,249 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex, nofollow">
+  <title>{{TRIP_TITLE}} · {{DATE_RANGE}}</title>
+  <style>
+    /* Reset & base */
+    *, *::before, *::after { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+      color: #1f2937; background: #f9fafb; line-height: 1.6;
+    }
+    a { color: #2563eb; text-decoration: none; }
+    a:hover { text-decoration: underline; }
+
+    /* Layout */
+    .page { max-width: 1080px; margin: 0 auto; padding: 24px; }
+    header.hero {
+      background: linear-gradient(135deg, #1e3a8a 0%, #0e7490 100%);
+      color: white; padding: 48px 24px; border-radius: 16px;
+      margin-bottom: 32px;
+    }
+    header.hero h1 { margin: 0 0 8px 0; font-size: 2rem; }
+    header.hero .meta { opacity: 0.9; font-size: 0.95rem; }
+
+    /* Sticky nav */
+    nav.toc {
+      position: sticky; top: 0; z-index: 10;
+      background: rgba(255,255,255,0.95); backdrop-filter: blur(8px);
+      border-bottom: 1px solid #e5e7eb;
+      padding: 12px 24px; margin: -24px -24px 24px -24px;
+      display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.9rem;
+    }
+
+    /* Branch comparison cards */
+    .branches { display: grid; gap: 16px; grid-template-columns: 1fr; }
+    @media (min-width: 768px) {
+      .branches.cols-2 { grid-template-columns: repeat(2, 1fr); }
+      .branches.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    }
+    .branch-card {
+      background: white; border-radius: 12px; padding: 20px;
+      border: 1px solid #e5e7eb; box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+    }
+    .branch-card.recommended {
+      border: 2px solid #f59e0b;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.15);
+    }
+    .branch-card .badge {
+      display: inline-block; padding: 4px 10px; border-radius: 999px;
+      font-size: 0.75rem; font-weight: 600; margin-bottom: 8px;
+    }
+    .badge.rec { background: #fef3c7; color: #92400e; }
+    .branch-card h3 { margin: 0 0 8px 0; }
+    .branch-card .cost { color: #059669; font-weight: 600; font-size: 0.9rem; }
+    .branch-card ul { padding-left: 20px; }
+    .branch-card .objection {
+      background: #fef2f2; padding: 8px 12px; border-radius: 8px;
+      font-size: 0.85rem; color: #991b1b; margin-top: 12px;
+    }
+
+    /* Day-by-day timeline */
+    .day {
+      background: white; border-radius: 12px; padding: 20px;
+      margin-bottom: 16px; border-left: 4px solid #0e7490;
+    }
+    .day h3 { margin-top: 0; }
+    .timeline-item {
+      display: flex; gap: 12px; padding: 8px 0; border-bottom: 1px dashed #e5e7eb;
+    }
+    .timeline-item:last-child { border-bottom: 0; }
+    .timeline-item .time { flex: 0 0 80px; color: #6b7280; font-variant-numeric: tabular-nums; }
+
+    /* Image gallery */
+    .gallery {
+      display: grid; gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      margin: 16px 0;
+    }
+    .gallery figure { margin: 0; background: white; border-radius: 8px; overflow: hidden; box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+    .gallery img {
+      width: 100%; height: 180px; object-fit: cover;
+      cursor: pointer; display: block;
+    }
+    .gallery figcaption {
+      padding: 8px 12px; font-size: 0.85rem; color: #374151;
+      background: white; line-height: 1.4;
+    }
+    .gallery figcaption .src { font-size: 0.7rem; color: #9ca3af; }
+    #highlights h3 { margin-top: 24px; color: #0e7490; }
+
+    /* Decision callouts */
+    .decision {
+      background: #fef9c3; border-left: 4px solid #eab308;
+      padding: 12px 16px; border-radius: 8px; margin: 16px 0;
+    }
+    .decision .title { font-weight: 600; margin-bottom: 4px; }
+
+    /* Source citations */
+    .src {
+      font-size: 0.8rem; color: #6b7280;
+    }
+    .src::before { content: "📌 "; }
+
+    /* Checklist */
+    .checklist { background: white; border-radius: 12px; padding: 20px; }
+    .checklist label {
+      display: block; padding: 6px 0; cursor: pointer;
+    }
+    .checklist input[type="checkbox"] { margin-right: 8px; }
+    .checklist .deadline { color: #dc2626; font-weight: 600; }
+
+    /* Footer */
+    footer {
+      margin-top: 48px; padding-top: 24px; border-top: 1px solid #e5e7eb;
+      color: #6b7280; font-size: 0.85rem; text-align: center;
+    }
+    footer .ts { font-variant-numeric: tabular-nums; }
+
+    /* Helpers */
+    .hide-mobile { display: none; }
+    @media (min-width: 768px) { .hide-mobile { display: block; } }
+  </style>
+</head>
+<body>
+  <div class="page">
+    <header class="hero">
+      <h1>{{TRIP_TITLE}}</h1>
+      <div class="meta">
+        📅 {{DATE_RANGE}} · 👥 {{PARTY_SIZE}}人 · 🚗 {{TRANSPORT}} · 💰 {{BUDGET_RANGE}}
+      </div>
+    </header>
+
+    <nav class="toc">
+      <a href="#branches">方案对比</a>
+      <a href="#recommended">推荐方案</a>
+      <a href="#timeline">逐日行程</a>
+      <a href="#decisions">决策点</a>
+      <a href="#checklist">出发清单</a>
+      <a href="#sources">出处</a>
+    </nav>
+
+    <!-- ============ BRANCHES ============ -->
+    <section id="branches">
+      <h2>方案对比</h2>
+      <div class="branches cols-3">
+        <!-- Repeat <article class="branch-card"> for each branch.
+             Add class="recommended" + <span class="badge rec">🏅 小K 推荐</span> on top branch. -->
+        <article class="branch-card recommended">
+          <span class="badge rec">🏅 小K 推荐</span>
+          <h3>方案 A · {{BRANCH_A_TITLE}}</h3>
+          <div class="cost">{{BRANCH_A_COST}}</div>
+          <p>{{BRANCH_A_TAGLINE}}</p>
+          <ul>
+            <li>{{BRANCH_A_ANCHOR_1}}</li>
+            <li>{{BRANCH_A_ANCHOR_2}}</li>
+            <li>{{BRANCH_A_ANCHOR_3}}</li>
+          </ul>
+          <div class="objection">⚠ 反对理由：{{BRANCH_A_CON}}</div>
+        </article>
+        <!-- B / C ... -->
+      </div>
+    </section>
+
+    <!-- ============ RECOMMENDED DETAIL ============ -->
+    <section id="recommended">
+      <h2>🏅 小K 推荐方案 · 详解</h2>
+      <p>{{RECOMMENDATION_REASONING}}</p>
+      <div class="gallery">
+        <!-- <img src="images/<region>-xhs-<author>-<idx>.jpg" alt="..."> -->
+      </div>
+    </section>
+
+    <!-- ============ HIGHLIGHTS GALLERY (Stage 5 mandate) ============ -->
+    <!-- All vision-tagged images with usable=hero/gallery/detail must appear:
+         either in their right section above, or in this gallery.
+         Group by region. Each img: alt = caption from _meta.json. -->
+    <section id="highlights">
+      <h2>📸 精彩照片画廊</h2>
+      <p>以下照片均从小红书 note 一手下载，由 vision 识别后按主题分类。点击查看原始出处。</p>
+
+      <h3>{{REGION_1_NAME}}</h3>
+      <div class="gallery">
+        <figure>
+          <img src="images/{{REGION_1}}/{{NOTE_ID}}/{{NOTE_ID}}_1.jpg" alt="{{CAPTION_FROM_META}}">
+          <figcaption>{{CAPTION_FROM_META}} <span class="src">[src: xhs @{{AUTHOR}} {{LIKES}}赞]</span></figcaption>
+        </figure>
+        <!-- repeat for each kept image not placed in branch sections -->
+      </div>
+      <!-- repeat for region 2/3/4 -->
+    </section>
+
+    <!-- ============ TIMELINE ============ -->
+    <section id="timeline">
+      <h2>📅 逐日行程</h2>
+      <article class="day">
+        <h3>Day 1 · {{DAY_1_TITLE}}</h3>
+        <div class="timeline-item">
+          <div class="time">07:00</div>
+          <div>{{DAY_1_ITEM_1}} <span class="src">[src: ..., E?]</span></div>
+        </div>
+        <!-- more items -->
+      </article>
+      <!-- more days -->
+    </section>
+
+    <!-- ============ DECISION POINTS ============ -->
+    <section id="decisions">
+      <h2>⚖ 决策点（出发前要拍板）</h2>
+      <div class="decision">
+        <div class="title">{{DECISION_1_TITLE}}</div>
+        <div>{{DECISION_1_BODY}}</div>
+        <div class="src">{{DECISION_1_SOURCES}}</div>
+      </div>
+      <!-- more decisions -->
+    </section>
+
+    <!-- ============ CHECKLIST ============ -->
+    <section id="checklist">
+      <h2>✅ 出发清单</h2>
+      <div class="checklist">
+        <h3>⏰ 今晚必做</h3>
+        <label><input type="checkbox"> <span class="deadline">{{TONIGHT_ITEM_1}}</span></label>
+        <h3>📅 本周内</h3>
+        <label><input type="checkbox"> {{WEEK_ITEM_1}}</label>
+        <h3>🎒 出发前 1-3 天</h3>
+        <label><input type="checkbox"> {{PREP_ITEM_1}}</label>
+      </div>
+    </section>
+
+    <!-- ============ SOURCES ============ -->
+    <section id="sources">
+      <h2>📚 主要出处</h2>
+      <ul>
+        <li>{{SOURCE_1}}</li>
+      </ul>
+      <p class="src">完整 research.md 见 项目目录。每条 claim 都挂了 [src:..., E?] 标签。</p>
+    </section>
+
+    <footer>
+      <div>{{TRIP_TITLE}} · 由 trip-canvas skill 生成</div>
+      <div class="ts">最后更新: {{GENERATED_AT}}</div>
+    </footer>
+  </div>
+</body>
+</html>
